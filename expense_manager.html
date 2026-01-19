@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Expense Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #f0f8ff, #e6f7ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            width: 380px;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            font-size: 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            background: #f0f0f0;
+            padding: 6px 10px;
+            border-radius: 5px;
+        }
+
+        .summary {
+            background: #e6f7ff;
+            padding: 10px;
+            border-radius: 7px;
+        }
+
+        #welcomeMessage {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Smart Expense Manager</h2>
+
+    <!-- USER NAME -->
+    <div id="welcomeSection">
+        <input type="text" id="userName" placeholder="Enter your name">
+        <button onclick="setUserName()">Start</button>
+    </div>
+
+    <!-- MAIN SECTION -->
+    <div id="expenseSection" style="display:none;">
+        <p id="welcomeMessage"></p>
+
+        <label>Monthly Income:</label>
+        <input type="number" id="income" placeholder="Enter your income">
+
+        <h3>Add Expense</h3>
+
+        <input type="text" id="expenseName" placeholder="Expense Name">
+        <input type="number" id="expenseAmount" placeholder="Expense Amount">
+
+        <select id="expenseCategory">
+            <option value="Category">Category</option>
+            <option>Food</option>
+            <option>Bills</option>
+            <option>Shopping</option>
+            <option>Entertainment</option>
+            <option>Transport</option>
+        </select>
+
+        <button onclick="addExpense()">Add Expense</button>
+        <button onclick="clearAll()">Clear All</button>
+
+        <h4>Expense List</h4>
+        <div id="expensesList"></div>
+
+        <div class="summary">
+            <p>Total Expenses: ₹<span id="totalExpenses">0</span></p>
+            <p>Savings: ₹<span id="savings">0</span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let expenses = [];
+    let userName = "";
+
+    function setUserName() {
+        const name = document.getElementById("userName").value.trim();
+
+        if (name === "") {
+            alert("Please enter your name!");
+            return;
+        }
+
+        userName = name;
+        document.getElementById("welcomeMessage").textContent =
+            `Welcome, ${userName}! Manage your expenses wisely.`;
+
+        document.getElementById("welcomeSection").style.display = "none";
+        document.getElementById("expenseSection").style.display = "block";
+    }
+
+    function addExpense() {
+        const name = document.getElementById("expenseName").value;
+        const amount = parseFloat(document.getElementById("expenseAmount").value);
+        const category = document.getElementById("expenseCategory").value;
+        const income = parseFloat(document.getElementById("income").value);
+
+        if (!name || isNaN(amount) || isNaN(income)) {
+            alert("Please fill all fields correctly!");
+            return;
+        }
+
+        expenses.push({ name, amount, category });
+        updateExpenses();
+
+        document.getElementById("expenseName").value = "";
+        document.getElementById("expenseAmount").value = "";
+        document.getElementById("expenseCategory").value = "Category";
+    }
+
+    function updateExpenses() {
+        const list = document.getElementById("expensesList");
+        const totalEl = document.getElementById("totalExpenses");
+        const savingsEl = document.getElementById("savings");
+        const income = parseFloat(document.getElementById("income").value);
+
+        list.innerHTML = "";
+        let total = 0;
+
+        expenses.forEach((exp, index) => {
+            total += exp.amount;
+
+            const div = document.createElement("div");
+            div.className = "expense-item";
+            div.innerHTML = `
+                <span>${exp.name} (${exp.category}) - ₹${exp.amount}</span>
+                <button onclick="removeExpense(${index})"
+                    style="background:red;padding:2px 6px;border-radius:4px;">X</button>
+            `;
+            list.appendChild(div);
+        });
+
+        totalEl.textContent = total.toFixed(2);
+        savingsEl.textContent = (income - total).toFixed(2);
+    }
+
+    function removeExpense(index) {
+        expenses.splice(index, 1);
+        updateExpenses();
+    }
+
+    // ✅ CLEAR ALL FUNCTION
+    function clearAll() {
+
+        const confirmClear = confirm(
+        "⚠️ Are you sure you want to clear all data?\n\nThis will remove:\n• All expenses\n• Income amount\n\nClick OK to continue."
+    );
+
+    if (!confirmClear) {
+        return;
+    }
+
+        expenses = [];
+
+        document.getElementById("income").value = "";
+        document.getElementById("expenseName").value = "";
+        document.getElementById("expenseAmount").value = "";
+        document.getElementById("expenseCategory").value = "Category";
+
+        document.getElementById("expensesList").innerHTML = "";
+        document.getElementById("totalExpenses").textContent = "0";
+        document.getElementById("savings").textContent = "0";
+
+         alert("✅ All data has been cleared successfully!");
+    }
+</script>
+
+</body>
+</html>
